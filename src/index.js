@@ -116,6 +116,14 @@ function summarizeAttachment(attachment) {
   };
 }
 
+function summarizeAttachmentWithContent(attachment, data) {
+  return {
+    ...summarizeAttachment(attachment),
+    contentEncoding: "base64",
+    contentBase64: data.toString("base64"),
+  };
+}
+
 function summarizeComment(comment) {
   return {
     id: comment.id,
@@ -415,7 +423,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     {
       name: "jira_get_attachment",
       description:
-        "Fetch Jira attachment metadata and optionally include attachment content. Image attachments can be returned as MCP image content.",
+        "Fetch Jira attachment metadata and optionally include attachment content. When includeContent is true, raw attachment bytes are returned as base64 in the JSON payload; image attachments also include MCP image preview content.",
       inputSchema: {
         type: "object",
         properties: {
@@ -425,7 +433,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
           },
           includeContent: {
             type: "boolean",
-            description: "When true, download the attachment content. Defaults to false.",
+            description:
+              "When true, download the attachment content and return raw bytes as base64 in contentBase64. Defaults to false.",
           },
         },
         required: ["attachmentId"],
@@ -787,8 +796,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       const data = await jiraBinaryRequest(result.content);
+      const attachmentWithContent = summarizeAttachmentWithContent(result, data);
       if (isImageAttachment(result)) {
-        return mixedContent(attachment, [
+        return mixedContent(attachmentWithContent, [
           {
             type: "image",
             mimeType: result.mimeType || "image/png",
@@ -797,10 +807,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         ]);
       }
 
-      return json({
-        ...attachment,
-        contentBase64: data.toString("base64"),
-      });
+      return json(attachmentWithContent);
     }
 
     case "jira_list_issue_comments": {
