@@ -1,0 +1,24 @@
+{
+  "name": "jira-enterprise-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Codex that connects to enterprise Jira with a personal access token.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "check": "node --check src/index.js"
+  },
+  "keywords": [
+    "mcp",
+    "jira",
+    "codex",
+    "enterprise"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  }
+}
