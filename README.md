@@ -9,7 +9,7 @@ Small MCP server for Codex that connects to enterprise Jira with a Jira personal
 - Looks up a Jira issue by key
 - Looks up a Jira issue by key, including derived acceptance criteria when present in a custom field
 - Looks up a Jira issue by key and can return screenshot/image attachments as MCP image content, including derived acceptance criteria when present in a custom field
-- Fetches individual attachments and can return image attachments as MCP image content
+- Fetches individual attachments and can return raw attachment bytes as base64, with image attachments also exposed as MCP image content
 - Inspects issue creation metadata for a project and issue type, with a fallback for tenants that do not expose `createmeta`
 - Runs JQL searches
 - Creates a Jira issue
@@ -134,3 +134,9 @@ The exact config location can vary by Codex app version, so use whichever local 
 - `jira_get_worklog`
 - `jira_add_worklog`
 - `jira_add_comment`
+
+## Attachment content behavior
+
+- `jira_get_attachment` with `includeContent: false` returns attachment metadata only.
+- `jira_get_attachment` with `includeContent: true` returns raw file bytes in `contentBase64` with `contentEncoding: "base64"`.
+- For image attachments such as PNGs, the tool also includes MCP image preview content, but the downloadable bytes are always in `contentBase64`.
